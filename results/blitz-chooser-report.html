@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blitz Chooser | Historical backtest</title>
+<style>
+:root{--ink:#143445;--teal:#006c61;--mist:#e9f3ee;--paper:#f8f8f4;--hair:#cbd7d5;--gray:#506772;--rust:#aa4c21}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.52 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(100% - 44px,1010px);margin:auto}
+header{background:#112f40;color:white;padding:28px 0 33px;border-top:5px solid #4fbba5}
+header p{color:#dfefee;max-width:780px;margin:13px 0 0;font-size:17px}
+.k{font-weight:700;text-transform:uppercase;letter-spacing:1.6px;font-size:12px;color:var(--teal)}
+header .k{color:#97dccc;display:flex;gap:10px;align-items:center}
+.check{display:inline-block;width:22px;height:22px;background:conic-gradient(#97dccc 0 25%,transparent 0 50%,#97dccc 0 75%,transparent 0);background-size:11px 11px}
+h1,h2,h3,figure,p{margin:0}h1,h2,h3,.big{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(34px,5vw,54px);margin-top:16px;letter-spacing:-1.5px}h2{font-size:30px;margin:8px 0 15px}h3{font-size:23px;margin:5px 0 13px}
+.controls{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:22px 0}
+label{font-size:14px;font-weight:630}select{margin-left:6px;padding:8px 30px 8px 10px;border:1px solid #8fa6a5;background:white;border-radius:6px;font:inherit;color:inherit;cursor:pointer}
+#sample{margin-left:auto;color:var(--gray);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hair);background:white;border-radius:10px;overflow:hidden}
+.metric{padding:20px 23px;border-right:1px solid var(--hair)}.metric:last-child{border:0}.metric:first-child{background:var(--mist)}
+.big{display:block;font-size:43px;margin:5px 0 7px;letter-spacing:-1px}.metric:first-child .big{color:var(--teal)}
+.small,figcaption,footer{font-size:14px;color:var(--gray)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:42px;padding:30px 0}
+figure,article{min-width:0}
+.plot{height:183px;width:100%}
+.leg{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.leg i{width:11px;height:11px;display:inline-block;background:var(--teal);margin-right:6px}
+.leg span+span i{background:var(--rust);border-radius:100%}
+#ribbon{display:flex;height:15px;border-radius:3px;overflow:hidden;margin:17px 0}
+#ribbon i{display:block;height:100%}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:7px 0;font-size:15px}.row b{font-size:16px}em{font-style:normal;color:var(--teal);font-weight:680}
+.dot{width:10px;height:10px;display:inline-block;margin-right:8px;border-radius:2px}
+#explain{margin-top:15px}
+section{border-top:1px solid var(--hair);padding:29px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:11px 9px;border-bottom:1px solid var(--hair)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600;font-size:13px;color:var(--gray)}
+tr:last-child td{border-bottom:0}tbody tr:last-child{font-weight:650;color:var(--teal)}
+.call{font-size:15px;background:var(--mist);border-left:3px solid var(--teal);padding:14px 17px;margin-top:17px}
+.further{display:grid;grid-template-columns:1fr 1fr;gap:37px}
+.bands{margin-top:20px}.band{display:grid;grid-template-columns:82px 1fr 60px 48px;gap:7px;align-items:center;font-size:13px;margin-bottom:12px}
+.band b,.band small{text-align:right}.band small{color:var(--gray);font-size:12px}.band i{height:15px;display:block;background:var(--teal)}
+footer{border-top:1px solid var(--hair);padding:19px 0 35px}footer p+p,article p+p{margin-top:12px}
+@media(max-width:735px){
+main,header>div,footer{width:calc(100% - 32px)}.grid,.duo,.further{grid-template-columns:1fr}
+.duo,.further{gap:23px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:13px}select{display:block;width:100%;margin:6px 0 0;padding-right:6px}
+#sample{grid-column:span 2;margin:5px 0 0;font-size:13px}
+.metric{padding:15px;border:0;border-bottom:1px solid var(--hair);display:grid;grid-template-columns:105px 1fr;gap:0 10px;align-items:center}
+.big{font-size:32px;grid-row:1/3;grid-column:1}.metric .k{font-size:10px;grid-column:2;letter-spacing:1px}
+.metric .small{font-size:13px;grid-column:2}th,td{padding:10px 3px;font-size:12px}
+h2{font-size:26px}header p{font-size:16px}.plot{height:auto}.leg{gap:10px;font-size:12px}}
+@media print{body{background:white;font-size:12px}header{color:var(--ink);padding:12px 0}header p,header .k{color:var(--ink)}section,.duo,article{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="k"><span class="check"></span>Blitz Chooser &nbsp; / &nbsp; 3+1 chess</div>
+<h1>What is a second choice worth?</h1>
+<p>Back one side in a blitz game. A win pays $100, a draw $50 and a loss $0. You may switch sides once before the deadline or on its last live move. If the game ends first, your original side settles the ticket.</p>
+</div></header>
+<main>
+<noscript>This interactive report needs JavaScript. The move 20 to 25 premium averaged $2.77 and the realized incremental payout averaged $2.34 over 342 games.</noscript>
+<div class="controls">
+<label>Buy after move<select id="issue"><option>20</option><option>30</option><option>40</option><option>50</option></select></label>
+<label>Full moves left<select id="term"><option>1</option><option>3</option><option selected>5</option><option>10</option></select></label>
+<div id="sample" aria-live="polite"></div>
+</div>
+<div class="grid" aria-live="polite">
+<div class="metric"><span class="k">Switch premium</span><span class="big" id="model"></span><div class="small" id="whole"></div></div>
+<div class="metric"><span class="k">Realized increase</span><span class="big" id="gain"></span><div class="small">Average payout above choosing at purchase</div></div>
+<div class="metric"><span class="k">Early access alone</span><span class="big" id="extra"></span><div class="small" id="extraReal"></div></div>
+</div>
+<div class="duo">
+<figure>
+<h3>How the deadline changes value</h3>
+<div class="leg"><span><i></i>Model premium</span><span><i></i>Realized increase</span></div>
+<div id="plot" class="plot"></div>
+<figcaption>Each point compares switching with holding the original side. Whiskers show paired 95% bootstrap intervals for the realized increase. The shaded column is your selection.</figcaption>
+</figure>
+<article><h3>When did holders switch?</h3>
+<div id="ribbon" aria-hidden="true"></div>
+<div id="actions"></div>
+<p id="explain" class="small"></p>
+</article>
+</div>
+<section>
+<div class="k">Same games, different choices</div>
+<h2 id="comparison"></h2>
+<table aria-label="Mean contract prices and realized payouts in dollars">
+<thead><tr><th scope="col">Decision rule</th><th scope="col">Right alone</th><th scope="col">Total price</th><th scope="col">Payout</th></tr></thead>
+<tbody id="policies"></tbody>
+</table>
+<div class="call" id="residual"></div>
+</section>
+<section>
+<div class="k">Main experiment &nbsp; / &nbsp; 20 → 25</div>
+<h2>Most of the value came from close games</h2>
+<div class="further">
+<article>
+<p>The five-move premium averaged $13.05 when the favored side was worth less than $60. Only 33 games fell in that group. Of the 148 tickets starting at $80 or more, none switched.</p>
+<p>Four holders switched early. All four ended up on the side the deadline-only rule would have chosen. The model valued those earlier opportunities at 3.2 cents per ticket.</p>
+</article>
+<figure>
+<figcaption>Mean premium by original side value · games at right</figcaption>
+<div class="bands">
+<div class="band"><span>$50–60</span><i style="width:100%"></i><b>$13.05</b><small>33</small></div>
+<div class="band"><span>$60–70</span><i style="width:43.85%"></i><b>$5.72</b><small>48</small></div>
+<div class="band"><span>$70–80</span><i style="width:13.83%"></i><b>$1.80</b><small>113</small></div>
+<div class="band"><span>$80–90</span><i style="width:3.10%"></i><b>$0.41</b><small>89</small></div>
+<div class="band"><span>$90–100</span><i style="width:0.47%"></i><b>$0.06</b><small>59</small></div>
+</div>
+<figcaption>Each interval includes its lower boundary only.</figcaption>
+</figure>
+</div>
+</section>
+<section>
+<div class="further">
+<article><div class="k">Method</div><h3>Decide one move at a time</h3>
+<p>The model starts with the side that has the higher expected payout. It estimates win, draw and loss probabilities from player identities, clocks, evaluation and the estimated drift and volatility of evaluation.</p>
+<p>At each live position the holder compares the gain from switching with the remaining value of waiting. A game-ending move removes the right to switch. A side already chosen stays binding. The last recorded board has no decision window.</p></article>
+<article><div class="k">Validation</div><h3>How reliable are the estimates?</h3>
+<p>At move 20, three-way log loss was 0.686 versus 0.973 for a simple evaluation-only model. A similar model without the fitted drift and volatility achieved 0.684. Lower is better. The extra terms did not improve outcome predictions here.</p>
+<p>Changing the number of neighboring transitions from 192 to 768 put the main premium between $2.71 and $2.77. An earlier May–June replay on 329 tickets produced a $2.89 quote and a $2.74 payout increase.</p></article>
+</div>
+</section>
+</main>
+<footer>
+<p><b>Historical experiment · 2025.</b> Stockfish evaluations matched to recorded Chess.com games involving Carlsen, Nakamura or Niemann. The model trained on 1,066 games in January–June. It was tested on 350 games across nine July–August dates. Later purchases include only games still live at that time.</p>
+<p>The bootstrap resamples whole playing dates 10,000 times with a fixed fitted model. Intervals are approximate, particularly with rare switches. The 16 comparisons overlap. These games appeared in earlier research. This hypothetical ticket has no observed market price. All amounts are expected or realized gross payouts before costs.</p>
+</footer>
+<script>
+const [fields,raw]=[["issue","moves","games","base_quote","base_cash","ticket_quote","ticket_cash","early_quote","early_gain","early_gain_lo","early_gain_hi","early_extra_quote","early_extra","early_switch","deadline_switch","fallback","ended","ended_on_deadline","ended_after_switch","ended_unswitched","predicted_end","observed_end","deadline_quote","deadline_gain","full_move_quote","full_move_gain","gain_minus_quote","gain_minus_quote_lo","gain_minus_quote_hi","beneficial_switch","costly_switch","neutral_switch"],[[20.0,1.0,342.0,77.658717,79.678363,78.242964,79.97076,0.584246,0.292398,-0.60241,1.470588,0.000623,0.0,0.0,8.0,334.0,0.0,0.0,0.0,0.0,0.004544,0.0,0.583624,0.292398,0.583624,0.292398,-0.291849,-1.249921,0.979459,4.0,3.0,1.0],[20.0,3.0,342.0,77.658717,79.678363,79.361921,81.140351,1.703204,1.461988,0.0,2.839117,0.007721,0.0,3.0,17.0,322.0,4.0,1.0,0.0,4.0,0.020075,0.011696,1.695483,1.461988,1.699962,1.461988,-0.241215,-1.591862,1.215473,11.0,6.0,3.0],[20.0,5.0,342.0,77.658717,79.678363,80.433357,82.017544,2.77464,2.339181,0.647145,3.906314,0.032165,0.0,4.0,15.0,323.0,11.0,2.0,0.0,11.0,0.044651,0.032164,2.742475,2.339181,2.766991,2.339181,-0.435459,-2.05396,0.959705,13.0,5.0,1.0],[20.0,10.0,342.0,77.658717,79.678363,82.86282,81.725146,5.204102,2.046784,0.316456,3.432619,0.251611,-0.292398,13.0,13.0,316.0,32.0,1.0,1.0,31.0,0.139822,0.093567,4.952491,2.339181,5.179582,2.046784,-3.157319,-4.819707,-1.507902,15.0,8.0,3.0],[30.0,1.0,310.0,82.189826,80.322581,82.651175,80.0,0.461349,-0.322581,-1.41849,0.854793,0.002604,0.0,1.0,6.0,303.0,10.0,4.0,0.0,10.0,0.041373,0.032258,0.458745,-0.322581,0.458745,-0.322581,-0.783929,-1.883833,0.420582,2.0,3.0,2.0],[30.0,3.0,310.0,82.189826,80.322581,83.61042,81.935484,1.420593,1.612903,0.348432,3.041825,0.026745,-0.322581,5.0,9.0,296.0,29.0,9.0,0.0,29.0,0.127609,0.093548,1.393848,1.935484,1.409661,1.935484,0.19231,-1.075677,1.693736,9.0,4.0,1.0],[30.0,5.0,310.0,82.189826,80.322581,84.537286,82.903226,2.34746,2.580645,0.806452,3.592814,0.085326,0.0,10.0,15.0,285.0,44.0,5.0,0.0,44.0,0.211315,0.141935,2.262134,2.580645,2.326369,2.903226,0.233185,-1.480427,1.263708,15.0,7.0,3.0],[30.0,10.0,310.0,82.189826,80.322581,86.552164,88.387097,4.362337,8.064516,5.592105,10.932601,0.464999,0.967742,27.0,9.0,274.0,100.0,2.0,4.0,96.0,0.395539,0.322581,3.897339,7.096774,4.312291,7.741935,3.702179,1.469337,6.438432,28.0,3.0,5.0],[40.0,1.0,210.0,81.760154,85.47619,82.340307,84.52381,0.580153,-0.952381,-2.51046,1.06383,0.005933,0.0,2.0,7.0,201.0,17.0,9.0,0.0,17.0,0.049999,0.080952,0.574221,-0.952381,0.574221,-0.952381,-1.532534,-3.178626,0.564031,2.0,4.0,3.0],[40.0,3.0,210.0,81.760154,85.47619,83.440166,85.0,1.680012,-0.47619,-2.57732,2.12766,0.049612,-0.47619,5.0,11.0,194.0,34.0,4.0,1.0,33.0,0.150208,0.161905,1.6304,0.0,1.660078,-0.47619,-2.156203,-4.363583,0.548313,5.0,6.0,5.0],[40.0,5.0,210.0,81.760154,85.47619,84.434405,86.428571,2.674251,0.952381,-1.612903,3.550296,0.144416,0.952381,6.0,1.0,203.0,54.0,6.0,1.0,53.0,0.244118,0.257143,2.529835,0.0,2.640731,0.0,-1.721871,-4.636685,0.998325,4.0,2.0,1.0],[40.0,10.0,210.0,81.760154,85.47619,86.454623,87.857143,4.694469,2.380952,-0.549526,5.952381,0.684281,0.47619,12.0,9.0,189.0,90.0,3.0,2.0,88.0,0.439977,0.428571,4.010189,1.904762,4.627503,1.904762,-2.313517,-5.494196,1.289987,10.0,5.0,6.0],[50.0,1.0,120.0,82.072255,82.083333,82.647545,83.75,0.57529,1.666667,0.0,4.545455,0.004492,0.0,1.0,2.0,117.0,7.0,2.0,0.0,7.0,0.088921,0.058333,0.570799,1.666667,0.570799,1.666667,1.091377,-0.584393,3.898265,2.0,0.0,1.0],[50.0,3.0,120.0,82.072255,82.083333,83.613043,85.416667,1.540787,3.333333,0.9007,6.382979,0.062151,1.666667,4.0,2.0,114.0,19.0,5.0,2.0,17.0,0.245181,0.158333,1.478636,1.666667,1.523707,3.333333,1.792546,-0.45993,4.609299,4.0,0.0,2.0],[50.0,5.0,120.0,82.072255,82.083333,84.431437,85.416667,2.359182,3.333333,-0.775194,8.82446,0.197564,1.666667,2.0,5.0,113.0,37.0,6.0,2.0,35.0,0.369771,0.308333,2.161618,1.666667,2.327202,3.333333,0.974152,-2.892704,6.335021,5.0,1.0,1.0],[50.0,10.0,120.0,82.072255,82.083333,86.061823,87.916667,3.989568,5.833333,2.197602,11.009174,0.853891,1.666667,5.0,4.0,111.0,62.0,0.0,2.0,60.0,0.579541,0.516667,3.135677,4.166667,3.916664,5.833333,1.843765,-1.515561,6.730399,7.0,0.0,2.0]]];
+const records=raw.map(r=>Object.fromEntries(fields.map((k,i)=>[k,r[i]])));
+const $=id=>document.getElementById(id);
+const money=(n,d=2)=>(n<-.0000005?'−':'')+'$'+Math.abs(n).toFixed(d);
+const pct=x=>(100*x).toFixed(2)+'%';
+function draw(rows,selected){
+  const lowest=Math.min(0,...rows.map(a=>a.early_gain_lo)),highest=Math.max(...rows.map(a=>Math.max(a.early_gain_hi,a.early_quote)));
+  const step=Math.max(1,Math.ceil((highest-lowest)/4));
+  const lo=Math.floor(lowest/step)*step,hi=Math.ceil(highest/step)*step;
+  const y=n=>145-125*(n-lo)/(hi-lo);
+  const x=i=>85+96*i;
+  let svg='<svg viewBox="0 0 446 183" width="100%" height="100%" role="img" aria-label="Modeled switch premium and historical increase for one, three, five and ten extra moves" font-size="13" font-family="system-ui" fill="#415a67">';
+  svg+='<rect x="'+(x(rows.indexOf(selected))-43)+'" y="7" width="86" height="171" fill="#e2ece6" rx="5"/>';
+  for(let v=lo;v<=hi;v+=step) svg+='<path d="M38 '+y(v)+'H434" stroke="'+(v===0?'#758f97':'#d6dfdf')+'"/><text x="33" text-anchor="end" y="'+(y(v)+4)+'">'+money(v,0)+'</text>';
+  rows.forEach((s,i)=>{
+    const m=x(i),h=y(s.early_gain_hi),l=y(s.early_gain_lo);
+    svg+='<rect x="'+(m-21)+'" width="21" y="'+y(s.early_quote)+'" height="'+(y(0)-y(s.early_quote))+'" fill="#006c61"><title>'+money(s.early_quote)+'</title></rect>';
+    svg+='<path d="M'+(m+14)+' '+h+'V'+l+' M'+(m+9)+' '+h+'h10 M'+(m+9)+' '+l+'h10" stroke="#aa4c21" stroke-width="1.7"/>';
+    svg+='<circle cx="'+(m+14)+'" cy="'+y(s.early_gain)+'" r="4.6" fill="#aa4c21"><title>'+money(s.early_gain)+' ('+money(s.early_gain_lo)+' to '+money(s.early_gain_hi)+')</title></circle>';
+    svg+='<text x="'+m+'" y="168" text-anchor="middle">'+s.moves+(s.moves===1?' move':' moves')+'</text>';
+  });
+  $('plot').innerHTML=svg+'</svg>';
+}
+function update(){
+  const m=+$('issue').value,h=+$('term').value,rows=records.filter(a=>a.issue===m),s=rows.find(a=>a.moves===h);
+  $('sample').textContent=s.games+' live games  ·  deadline after move '+(m+h);
+  $('model').textContent=money(s.early_quote);
+  $('whole').textContent=money(s.base_quote)+' initial side + premium = '+money(s.ticket_quote);
+  $('gain').textContent=money(s.early_gain);
+  $('extra').textContent=money(s.early_extra_quote,3);
+  $('extraReal').textContent='Model value above deadline-only. Realized difference '+money(s.early_extra)+'.';
+  const choices=[['Before the deadline',s.early_switch,'#006c61'],['At the deadline',s.deadline_switch,'#b06937'],['Kept the original side',s.fallback,'#c6d6d8']];
+  $('ribbon').innerHTML=choices.map(a=>'<i style="width:'+100*a[1]/s.games+'%;background:'+a[2]+'"></i>').join('');
+  $('actions').innerHTML=choices.map(a=>'<div class="row"><span><span class="dot" style="background:'+a[2]+'"></span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('');
+  $('explain').innerHTML='<em>'+s.ended+' games ended by expiry</em> ('+pct(s.observed_end)+' observed, '+pct(s.predicted_end)+' modeled). Of those, '+s.ended_unswitched+' settled on the original side and '+s.ended_after_switch+' had already switched. Terminal moves take priority over a choice, including '+s.ended_on_deadline+' on the deadline itself.';
+  $('comparison').textContent='From move '+m+' through move '+(m+h);
+  const policies=[['Choose at purchase',0,0],['Deadline only',s.deadline_quote,s.deadline_gain],['After Black moves',s.full_move_quote,s.full_move_gain],['After either side moves',s.early_quote,s.early_gain]];
+  $('policies').innerHTML=policies.map(a=>'<tr><td>'+a[0]+'</td><td>'+money(a[1])+'</td><td>'+money(s.base_quote+a[1])+'</td><td>'+money(s.base_cash+a[2])+'</td></tr>').join('');
+  $('residual').innerHTML='<b>Realized increase minus premium</b> &nbsp; '+money(s.gain_minus_quote)+' per ticket. The paired 95% interval runs from '+money(s.gain_minus_quote_lo)+' to '+money(s.gain_minus_quote_hi)+'. Of the '+(s.early_switch+s.deadline_switch)+' switches, '+s.beneficial_switch+' raised the payout, '+s.costly_switch+' reduced it and '+s.neutral_switch+' left it unchanged.';
+  draw(rows,s);
+}
+$('issue').onchange=$('term').onchange=update;
+update();
+</script></body></html>

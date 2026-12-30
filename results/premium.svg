@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="390" viewBox="0 0 920 390" role="img" aria-labelledby="t d">
+<title id="t">What does a second choice cost?</title>
+<desc id="d">In the move 20 to 25 experiment the average model premium falls as the initial favorite becomes stronger. The five bands have 33, 48, 113, 89 and 59 tickets.</desc>
+<rect width="920" height="390" rx="14" fill="#f5f6f1"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#143445">
+<text x="35" y="39" font-size="13" font-weight="bold" fill="#006c61" letter-spacing="2">BLITZ CHOOSER   /   20 → 25</text>
+<text x="34" y="82" font-family="Georgia,serif" font-size="32">The right to switch is most valuable in close games</text>
+<g font-size="14" fill="#4b626b"><text x="35" y="123">Initial side value</text><text x="205" y="123">Average premium per $100 ticket</text><text x="750" y="123" text-anchor="end">Games</text><text x="879" y="123" text-anchor="end">Switches</text></g>
+<path d="M35 137H882 M35 340H882" stroke="#c9d4d4"/>
+<g font-size="17"><text x="35" y="166">$50–$60</text>
+    <rect x="205" y="150" width="417.665" height="20" rx="1" fill="#006c61"/>
+    <text x="633.67" y="166" font-weight="bold">$13.05</text>
+    <text x="750" y="166" text-anchor="end">33</text>
+    <text x="879" y="166" text-anchor="end">10</text></g>
+<g font-size="17"><text x="35" y="205">$60–$70</text>
+    <rect x="205" y="189" width="183.093" height="20" rx="1" fill="#006c61"/>
+    <text x="399.09" y="205" font-weight="bold">$5.72</text>
+    <text x="750" y="205" text-anchor="end">48</text>
+    <text x="879" y="205" text-anchor="end">6</text></g>
+<g font-size="17"><text x="35" y="244">$70–$80</text>
+    <rect x="205" y="228" width="57.743" height="20" rx="1" fill="#006c61"/>
+    <text x="273.74" y="244" font-weight="bold">$1.80</text>
+    <text x="750" y="244" text-anchor="end">113</text>
+    <text x="879" y="244" text-anchor="end">3</text></g>
+<g font-size="17"><text x="35" y="283">$80–$90</text>
+    <rect x="205" y="267" width="12.971" height="20" rx="1" fill="#006c61"/>
+    <text x="228.97" y="283" font-weight="bold">$0.41</text>
+    <text x="750" y="283" text-anchor="end">89</text>
+    <text x="879" y="283" text-anchor="end">0</text></g>
+<g font-size="17"><text x="35" y="322">$90–$100</text>
+    <rect x="205" y="306" width="1.948" height="20" rx="1" fill="#006c61"/>
+    <text x="217.95" y="322" font-weight="bold">$0.06</text>
+    <text x="750" y="322" text-anchor="end">59</text>
+    <text x="879" y="322" text-anchor="end">0</text></g>
+<text x="35" y="369" font-size="14" fill="#4b626b">342 live games  ·  July–August 2025  ·  Each band includes its lower boundary and excludes its upper boundary.</text></g></svg>

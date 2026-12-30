@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pgn
+*.jsonl
+*.csv.gz
+*.zip
+*.npz
+.venv/
+data/
+private/
+runs/
+.DS_Store
+*_games_*.json
+monthly/
+archives/
+.env
