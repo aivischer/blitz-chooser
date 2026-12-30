@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import json
 import pandas as pd
+from .attribution import explain
 from .backtest import run
 
 
@@ -24,6 +25,9 @@ def main():
     report['source'] = 'synthetic' if args.demo else 'input panel'
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
+    test = data[data.date >= report['split']].sort_values(['date', 'game', 'ply']).reset_index(drop=True)
+    attribution = explain(model, test, summary)
+    attribution.to_csv(out / 'attribution.csv', index=False, float_format='%.8f')
     summary.to_csv(out / 'summary.csv', index=False, float_format='%.8f')
     (out / 'diagnostics.json').write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + '\n')
     ledger.to_csv(out / 'ledger.csv.gz', index=False, float_format='%.10g', compression={'method': 'gzip', 'mtime': 0})

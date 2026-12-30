@@ -31,6 +31,14 @@ The ticket starts on the side with higher predicted expected score. The decision
 
 The early and deadline rules can disagree. In the exploratory move 40 to 45 replay, one game ended after the holder switched and before a deadline choice was possible. The early rule's total average payout advantage over deadline-only was $0.95 across those 210 tickets. The 16 experiments reuse games and should not be pooled as independent trials.
 
+## Why is early access worth just three cents?
+
+If the game reaches the deadline, a holder who waited can still choose either color. Acting early can help when a game ends before that decision **and the original side loses**. In the main experiment, the model put the chance of a game ending by expiry at 4.47%, but the chance of the initial favorite losing by then at only 0.205%.
+
+That second probability gives an upper bound of 20.5 cents per $100 ticket. The fitted strategy saved 4.05 cents in expected losses. Giving up wins and missing recoveries cost 0.83 cents, leaving 3.22 cents. The same model valued early access at 19.76 cents for a five-move contract starting at move 50. The later group contains only games still in progress.
+
+[Derivation and checks](METHODS.md#why-early-exercise-adds-little) · [Breakdown for all 16 contracts](results/attribution.csv)
+
 ## How the price works
 
 1. **Forecast actual results.** Fit player-specific estimates of the signed change in Stockfish evaluation and its volatility over a move and reply. Feed those estimates, evaluation, player identities, clocks, game stage and other live inputs into separate models of draws and the winner given a decisive result.

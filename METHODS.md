@@ -46,6 +46,44 @@ At a restricted date use $C_r^b$ alone. Ties within $10^{-12}$ wait. Live and te
 
 The total quote in dollars is $100 \times (u_b+A_r^b)$. The value attributable solely to early access is the difference between the flexible and deadline-only premiums. The policy is optimal on the fitted discrete state grid. It is an approximation for a board whose full position and clock history contain more information.
 
+## Why early exercise adds little
+
+Compare two contracts with the same initial side. One can switch after any live ply. The other can switch only on the live deadline board. Let $\tau$ be the game's terminal ply and $h$ the deadline measured from purchase. Write $A_h$ and $D_h$ for the corresponding switch premiums in units of face value. In the fitted model,
+
+$$
+0 \le A_h-D_h \le \Pr(\tau\le h,\ \text{original side loses}).
+$$
+
+The first inequality follows because the flexible policy can wait. For the second, consider the first early switch. If the game is still live at expiry, the deadline policy can choose the very same side, with the benefit of additional information. It is at least as valuable in conditional expectation on those paths. If the game has ended, an early switch can earn at most one face value and can gain only when the original side lost. The argument assumes the ticket does not change how the players play and both policies use the same information and probability law. The bound applies to expectations. A finite historical sample can go either way.
+
+There is also an exact decomposition. Write $E$ for the event of a strictly early switch. Let $u_h$ be the original side's expected payout at a live deadline and $x^+=\max(x,0)$. In face-value units,
+
+$$
+\begin{aligned}
+A_h-D_h
+&= \Pr(E,\tau\le h,\text{original side loses})\\
+&\quad-\Pr(E,\tau\le h,\text{original side wins})\\
+&\quad-\mathbb E[\mathbf 1_{E,\,\tau>h}(2u_h-1)^+].
+\end{aligned}
+$$
+
+To see the last term, on surviving paths where a switch has already occurred, the holder owns $1-u_h$. The deadline policy gets $\max(u_h,1-u_h)$. The difference is the cost of having committed early. A terminal draw pays both sides equally. On paths without an early switch the policies agree.
+
+The implementation propagates terminal losses, terminal wins and the live recovery cost through the transition matrix. When the policy switches, those three values are fixed for that state. At a wait node, the algorithm averages the successor contributions over live edges. It verifies their net against the difference between the two independently priced schedules at every grid point, for both default roles and all horizons. The standard run covers 95,520 positive-horizon combinations.
+
+The move 20 to 25 experiment gives the following averages over all 342 tickets, including games with no switch.
+
+| Model contribution | Cents per $100 ticket |
+|:--|--:|
+| Original side lost by expiry after an early switch | +4.047 |
+| Original side won by expiry after an early switch | −0.206 |
+| Game survived and the original side recovered | −0.624 |
+| **Net early-access premium** | **3.216** |
+
+The model's upper bound averages 20.535 cents. The estimated chance of any game ending by expiry is 4.47%, but the probability of the original favorite **losing** by expiry is only 0.205%. This distinction accounts for much of the small premium. The table uses model expectations with independently rounded entries. The observed difference on these 342 games was zero.
+
+[Components for all contracts](results/attribution.csv) · [Calculation](chooser/attribution.py) · [Exact test cases](tests/test_attribution.py)
+
 ## Historical replay
 
 The main contract uses $m=20$ and $H=5$. The sensitivity grid also covers moves 30, 40 and 50 and terms of 1, 3 and 10. Each cell uses only games live at its purchase time. The same eligible games are used for every policy within a cell. The episode ends at the first switch, the first terminal event or expiry. The final recorded result settles both the chosen side and the comparator.
